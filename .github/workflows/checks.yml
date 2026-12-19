@@ -1,0 +1,26 @@
+name: Client checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check runtimes
+        run: |
+          php -v
+          php -m | grep -i '^curl$'
+          node --version
+          python3 --version
+      - name: Syntax checks
+        run: |
+          php -l examples/php/client.php
+          node --check examples/nodejs/client.js
+          python3 -m py_compile examples/python/client.py
+      - name: Offline integration tests
+        env:
+          SPORTS_API_REQUIRE_ALL_RUNTIMES: '1'
+        run: python3 tests/test_clients.py
